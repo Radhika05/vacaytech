@@ -1,0 +1,91 @@
+{
+  "project_info": {
+    "project_number": "103885306234",
+    "firebase_url": "https://voyazerb2b-203312.firebaseio.com",
+    "project_id": "voyazerb2b-203312",
+    "storage_bucket": "voyazerb2b-203312.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:103885306234:android:50c4d8d15bf5a646",
+        "android_client_info": {
+          "package_name": "com.zapmytripb2b"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "103885306234-2l79sbkouoiagl6sqduigva60u48tib2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.zapmytripb2b",
+            "certificate_hash": "7b7002d6433db5c1e89d0801610eb4e07b7d56df"
+          }
+        },
+        {
+          "client_id": "103885306234-9u6fmu1k62j7ke2vsglpf9udrs9u8a2p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA3KIPS--SAz3OquHUumWCY184Zgil44y4"
+        },
+        {
+          "current_key": "AIzaSyDu39CtaB8gsAYrRUdyBvxL1XTXV3RIm-U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "103885306234-9u6fmu1k62j7ke2vsglpf9udrs9u8a2p.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:103885306234:android:7f61db633130929c7d3ec3",
+        "android_client_info": {
+          "package_name": "com.zapmytripb2b.production"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "103885306234-tkjmivonml0em303m8i0tlv1tk5cjs9n.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.zapmytripb2b.production",
+            "certificate_hash": "7b7002d6433db5c1e89d0801610eb4e07b7d56df"
+          }
+        },
+        {
+          "client_id": "103885306234-9u6fmu1k62j7ke2vsglpf9udrs9u8a2p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA3KIPS--SAz3OquHUumWCY184Zgil44y4"
+        },
+        {
+          "current_key": "AIzaSyDu39CtaB8gsAYrRUdyBvxL1XTXV3RIm-U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "103885306234-9u6fmu1k62j7ke2vsglpf9udrs9u8a2p.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

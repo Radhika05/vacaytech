@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    package="com.zapmytripb2b">
+
+    <!-- Required permissions -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" />
+
+    <application
+        android:name="${applicationName}"
+        android:label="vacays_flutter"
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="true">
+
+
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyA3KIPS--SAz3OquHUumWCY184Zgil44y4" />
+
+
+        <!-- ===================================================== -->
+        <!--            FACEBOOK LOGIN                -->
+        <!-- ===================================================== -->
+
+        <meta-data
+            android:name="com.facebook.sdk.ApplicationId"
+            android:value="363031387521393" />
+
+        <!-- REMOVE OR REPLACE WITH REAL CLIENT TOKEN -->
+        <meta-data
+            android:name="com.facebook.sdk.ClientToken"
+            android:value="YOUR_FB_CLIENT_TOKEN_HERE" />
+
+        <activity
+            android:name="com.facebook.FacebookActivity"
+            android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
+            android:label="vacays_flutter"
+            tools:ignore="MissingClass" />
+
+        <activity
+            android:name="com.facebook.CustomTabActivity"
+            android:exported="true"
+            tools:ignore="MissingClass">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="fb363031387521393" />
+            </intent-filter>
+        </activity>
+
+        <!-- ===================================================== -->
+        <!--                      MAIN ACTIVITY                    -->
+        <!-- ===================================================== -->
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|density|uiMode|layoutDirection|fontScale|screenLayout"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+
+            <!-- Google OAuth Redirect -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+
+                <data
+                    android:scheme="com.googleusercontent.apps.103885306234-hnfqsld6eoe97sv7l8pnfvpkt140su1g"
+                    android:host="oauth2redirect"/>
+            </intent-filter>
+
+
+
+            <!-- App launcher -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+
+        </activity>
+
+        <!-- Flutter Plugin Registry -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT" />
+            <data android:mimeType="text/plain" />
+        </intent>
+    </queries>
+
+</manifest>
