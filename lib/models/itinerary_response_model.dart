@@ -1,6 +1,10 @@
+import 'dart:convert';
+
 import 'package:intl/intl.dart';
 
 class ItineraryResponseModel {
+  // keep original json so callers can do itinerary.data["..."]
+  final Map<String, dynamic> data;
   final String city;
   final String route;
   final String dateRange;
@@ -12,9 +16,29 @@ class ItineraryResponseModel {
   final String budget;
   final int totalAdults;
   final int totalRooms;
+  final int nights;
+  final String visitStartDate;
+  final String visitEndDate;
 
+  // ✈️ OUTBOUND FLIGHT
+  final String outboundAirline;
+  final String outboundFlightNumber;
+  final String outboundDeparture;
+  final String outboundArrival;
+  final String outboundFromCity;
+  final String outboundToCity;
+  final String outboundToCountry;
+
+  // ✈️ RETURN FLIGHT
+  final String returnAirline;
+  final String returnFlightNumber;
+  final String returnDeparture;
+  final String returnArrival;
+  final String returnFromCity;
+  final String returnToCity;
 
   ItineraryResponseModel({
+    required this.data,
     required this.city,
     required this.route,
     required this.dateRange,
@@ -23,7 +47,25 @@ class ItineraryResponseModel {
     required this.longitude,
     required this.dealName,
     required this.dealId,
-    required this.budget, required this.totalAdults, required this.totalRooms,
+    required this.budget,
+    required this.totalAdults,
+    required this.totalRooms,
+    required this.nights,
+    required this.visitStartDate,
+    required this.visitEndDate,
+    required this.outboundAirline,
+    required this.outboundFlightNumber,
+    required this.outboundDeparture,
+    required this.outboundArrival,
+    required this.outboundFromCity,
+    required this.outboundToCity,
+    required this.outboundToCountry,
+    required this.returnAirline,
+    required this.returnFlightNumber,
+    required this.returnDeparture,
+    required this.returnArrival,
+    required this.returnFromCity,
+    required this.returnToCity,
   });
 
   // ✅ copyWith for safe updates
@@ -33,6 +75,7 @@ class ItineraryResponseModel {
     double? longitude,
   }) {
     return ItineraryResponseModel(
+      data: {},
       city: city ?? this.city,
       route: route,
       dateRange: dateRange,
@@ -41,7 +84,25 @@ class ItineraryResponseModel {
       longitude: longitude ?? this.longitude,
       dealName: dealName,
       dealId: dealId,
-      budget: budget, totalAdults: totalAdults, totalRooms: totalRooms,
+      budget: budget,
+      totalAdults: totalAdults,
+      totalRooms: totalRooms,
+      nights: nights,
+      visitStartDate: visitStartDate,
+      visitEndDate: visitEndDate,
+      outboundAirline: outboundAirline,
+      outboundFlightNumber: outboundFlightNumber,
+      outboundDeparture: outboundDeparture,
+      outboundArrival: outboundArrival,
+      outboundFromCity: outboundFromCity,
+      outboundToCity: outboundToCity,
+      outboundToCountry: outboundToCountry,
+      returnAirline: returnAirline,
+      returnFlightNumber: returnFlightNumber,
+      returnDeparture: returnDeparture,
+      returnArrival: returnArrival,
+      returnFromCity: returnFromCity,
+      returnToCity: returnToCity,
     );
   }
 
@@ -64,7 +125,6 @@ class ItineraryResponseModel {
     final deal = meta['dealDetails'] ?? {};
     final String dealName = deal['dealName'] ?? '';
     final String dealId = deal['dealId']?.toString() ?? '';
-
 
     // ✅ PRIORITY ORDER FOR COORDINATES
     double lat = 0.0;
@@ -89,8 +149,12 @@ class ItineraryResponseModel {
 
     // 3️⃣ Final fallback: startLocation (home / airport)
     if (lat == 0.0 && lng == 0.0 && startLocation['longLat'] != null) {
-      lat = double.tryParse(startLocation['longLat']['latitude'].toString()) ?? 0.0;
-      lng = double.tryParse(startLocation['longLat']['longitude'].toString()) ?? 0.0;
+      lat =
+          double.tryParse(startLocation['longLat']['latitude'].toString()) ??
+          0.0;
+      lng =
+          double.tryParse(startLocation['longLat']['longitude'].toString()) ??
+          0.0;
     }
 
     // ✅ Date range
@@ -111,12 +175,101 @@ class ItineraryResponseModel {
         tripCost = 'INR ${cost.toString()}';
       }
     }
-    // -------------------------------------------------
+    // --------------------------------------------------
+    // ✈️ OUTBOUND FLIGHT
+    // --------------------------------------------------
+    final alternateFlights = json["alternateFLights"] ?? [];
+
+    String outboundAirline = "";
+    String outboundFlightNumber = "";
+    String outboundDeparture = "";
+    String outboundArrival = "";
+    String outboundFromCity = "";
+    String outboundToCity = "";
+    String outboundToCountry = "";
+
+    if (alternateFlights.isNotEmpty) {
+      final outbound = alternateFlights[0]["outboundFLight"] ?? {};
+
+      // segment
+      final segment = (outbound["segments"] ?? []).isNotEmpty
+          ? outbound["segments"][0]
+          : {};
+
+      final provider = (segment["transportProviders"] ?? []).isNotEmpty
+          ? segment["transportProviders"][0]
+          : {};
+
+      outboundAirline = provider["displayCode"] ?? "";
+      outboundFlightNumber = segment["identifier"] ?? "";
+      outboundDeparture = segment["departureTime"] ?? "";
+      outboundArrival = segment["arrivalTime"] ?? "";
+
+      final from = segment["from"] ?? {};
+      final to = segment["to"] ?? {};
+
+      outboundFromCity = from["parentCityLocation"]?["name"] ?? "";
+      outboundToCity = to["parentCityLocation"]?["name"] ?? "";
+      outboundToCountry = to["parentCityLocation"]?["countryName"] ?? "";
+    }
+
+    // --------------------------------------------------
+    // ✈️ RETURN FLIGHT
+    // --------------------------------------------------
+    String returnAirline = "";
+    String returnFlightNumber = "";
+    String returnDeparture = "";
+    String returnArrival = "";
+    String returnFromCity = "";
+    String returnToCity = "";
+
+    if (alternateFlights.length > 1) {
+      final inbound = alternateFlights[1]["inboundFLight"] ?? {};
+
+      final seg = (inbound["segments"] ?? []).isNotEmpty
+          ? inbound["segments"][0]
+          : {};
+
+      returnDeparture = seg["departureTime"] ?? "";
+      returnArrival = seg["arrivalTime"] ?? "";
+
+      // airline code (CX)
+      final provider = (seg["transportProviders"] ?? []).isNotEmpty
+          ? seg["transportProviders"][0]
+          : {};
+
+      returnAirline = provider["displayCode"] ?? "";
+      returnFlightNumber = seg["flightNumber"] ?? "";
+
+      final from = seg["from"]?["parentCityLocation"] ?? {};
+      final to = seg["to"]?["parentCityLocation"] ?? {};
+
+      returnFromCity = from["name"] ?? "";
+      returnToCity = to["name"] ?? "";
+    }
+
+
+    // -----------------------------------------------
     //  BUDGET (NEW)
     // -------------------------------------------------
     final String budget = meta['budget']?.toString() ?? 'N/A';
+    final daysPlan = json['daysPlan'] ?? [];
+    String visitStart = "";
+    String visitEnd = "";
+    int nights = 0;
+
+    if (daysPlan.isNotEmpty) {
+      final part = daysPlan[0]["partDaysPlanned"] ?? [];
+      if (part.isNotEmpty) {
+        final visit = part[0]["destination"]["visitPeriod"] ?? {};
+        visitStart = visit["startDate"] ?? "";
+        visitEnd = visit["endDate"] ?? "";
+        nights = visit["numberOfNights"] ?? 0;
+      }
+    }
 
     return ItineraryResponseModel(
+      data: json,
       city: city,
       route: route,
       dateRange: dateRange,
@@ -125,37 +278,31 @@ class ItineraryResponseModel {
       longitude: lng,
       // dealName: dealName,
       // dealId: dealId,
-      budget: budget, dealName: dealName, dealId: dealId, totalAdults: totalAdults, totalRooms: totalRooms,
+      budget: budget,
+      dealName: dealName,
+      dealId: dealId,
+      totalAdults: totalAdults,
+      totalRooms: totalRooms,
+      nights: nights,
+      visitStartDate: visitStart,
+      visitEndDate: visitEnd,
+
+      outboundAirline: outboundAirline,
+      outboundFlightNumber: outboundFlightNumber,
+      outboundDeparture: outboundDeparture,
+      outboundArrival: outboundArrival,
+      outboundFromCity: outboundFromCity,
+      outboundToCity: outboundToCity,
+      outboundToCountry: outboundToCountry,
+
+
+      // ✈️ RETURN
+      returnAirline: returnAirline,
+      returnFlightNumber: returnFlightNumber,
+      returnDeparture: returnDeparture,
+      returnArrival: returnArrival,
+      returnFromCity: returnFromCity,
+      returnToCity: returnToCity,
     );
   }
 }
-
-// class ItineraryResponseModel {
-//   final Map<String, dynamic> data;
-//
-//   ItineraryResponseModel({required this.data});
-//
-//   factory ItineraryResponseModel.fromJson(Map<String, dynamic> json) {
-//     return ItineraryResponseModel(data: json);
-//   }
-//
-//   /// Shortcut helpers (optional)
-//   Map<String, dynamic>? get itineraryMetadata =>
-//       data["itineraryMetadata"] as Map<String, dynamic>?;
-//
-//   Map<String, dynamic>? get portOfEntry =>
-//       data["portOfEntry"] as Map<String, dynamic>?;
-//
-//   Map<String, dynamic>? get portOfExit =>
-//       data["portOfExit"] as Map<String, dynamic>?;
-//
-//   List<dynamic>? get daysPlan => data["daysPlan"] as List<dynamic>?;
-//
-//   Map<String, dynamic>? get pricingSummary =>
-//       data["pricingSummary"] as Map<String, dynamic>?;
-//
-//   List<dynamic>? get ntdsModified =>
-//       data["ntdsModified"] as List<dynamic>?;
-//
-//   double? get conversionRate => data["conversionRate"]?.toDouble();
-// }

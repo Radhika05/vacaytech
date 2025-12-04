@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../models/TimelineItem.dart';
 import '../../../models/itinerary_response_model.dart';
 import '_summaryTabWidget.dart';
 
@@ -51,6 +52,17 @@ class _ItinerarySummaryPageState extends State<ItinerarySummaryPage>
     final String totalRooms = itinerary.totalRooms.toString();
     final String totalAdults = itinerary.totalAdults.toString();
 
+    List<TimelineItem> timeline = [];
+
+    final days = widget.summaryData["daysPlan"] ?? [];
+
+    for (var day in days) {
+      for (var part in day["partDaysPlanned"] ?? []) {
+        for (var item in part["items"] ?? []) {
+          timeline.add(TimelineItem.fromJson(item));
+        }
+      }
+    }
 
 
     return Scaffold(

@@ -81,7 +81,6 @@ class GoogleAuthService {
   // '103885306234-9u6fmu1k62j7ke2vsglpf9udrs9u8a2p.apps.googleusercontent.com';
   final GoogleSignIn _google = GoogleSignIn.instance;
 
-
   /// ---- SHOW LOADING POPUP ----
   void _showLoader(BuildContext context) {
     showDialog(

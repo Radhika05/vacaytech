@@ -40,3 +40,41 @@ class TemplateService {
     }
   }
 }
+
+
+class TemplateDetailsService {
+  static const String _token =
+      "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3NjMxOTIxNjUsInN1YiI6Inphbmp1cm5lYW51akBnbWFpbC5jb20iLCJpc3MiOiJWb3lhemVyIn0.vwrCmeCuSWNeNyub2GIALTudVjqNoSeV-srKzmqHV74";
+
+  /// ---------------------------------------------------------
+  /// 🔥 Fetch Template Details by itineraryId
+  /// ---------------------------------------------------------
+  static Future<Map<String, dynamic>?> fetchTemplateDetails(
+      String itineraryId) async {
+    final url =
+        "http://216.48.180.46:9998/tripplannerB2B/planB2B/itineraryTemplates/v2/$itineraryId";
+
+    print("📡 API CALL → $url");
+
+    try {
+      final response = await http.get(
+        Uri.parse(url),
+        headers: {
+          "Authorization": "Bearer $_token",
+          "Content-Type": "application/json",
+        },
+      );
+
+      print("🔎 Status: ${response.statusCode}");
+      print("📦 Body: ${response.body}");
+
+      if (response.statusCode == 200) {
+        return json.decode(response.body);
+      }
+      return null;
+    } catch (e) {
+      print("❌ Error fetching template details → $e");
+      return null;
+    }
+  }
+}

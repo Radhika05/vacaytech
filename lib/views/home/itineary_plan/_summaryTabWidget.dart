@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:intl/intl.dart';
 
 import '../../../controllers/select_option_controller.dart';
+import '../../../models/TimelineItem.dart';
 import '../../../models/itinerary_response_model.dart';
 import '../../../models/select_option_model.dart';
 
@@ -99,12 +101,17 @@ class _SummaryTabState extends State<SummaryTab>
         Expanded(
           child: TabBarView(
             controller: _tabSummaryController,
-            children: [_tripPlan(), _tripMap(), _tripDestination()],
+            children: [
+              _tripPlan(),
+              _tripMap(),
+              _tripDestination(),
+            ],
           ),
         ),
       ],
     );
   }
+
 
   Widget _tripPlan() {
     final itinerary = widget.itinerary;
@@ -116,23 +123,35 @@ class _SummaryTabState extends State<SummaryTab>
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 4),
-        const Text("1 Night"),
+       // Text(itinerary.nights as String),
         const SizedBox(height: 2),
         Text(itinerary.dateRange),
+        Text("outboundAirline "+ itinerary.outboundAirline),
+        Text("outboundFlightNumber "+itinerary.outboundFlightNumber),
+        Text("outboundDeparture "+itinerary.outboundDeparture),
+        Text("outboundArrival "+itinerary.outboundArrival),
+        SizedBox(height: 20,),
+        Text("Airline: ${itinerary.returnAirline}",
+            style: const TextStyle(fontSize: 14)),
+
+        Text("Flight Number: ${itinerary.returnFlightNumber}",
+            style: const TextStyle(fontSize: 14)),
+
+        Text("Departure: ${itinerary.returnDeparture}",
+            style: const TextStyle(fontSize: 14)),
+
+        Text("Arrival: ${itinerary.returnArrival}",
+            style: const TextStyle(fontSize: 14)),
+
+        Text("From: ${itinerary.returnFromCity}",
+            style: const TextStyle(fontSize: 14)),
+
+        Text("To: ${itinerary.returnToCity}",
+            style: const TextStyle(fontSize: 14)),
       ],
     );
   }
 
-  // Widget _tripMap() {
-  //   return const SizedBox.expand(
-  //     child: GoogleMap(
-  //       initialCameraPosition: CameraPosition(
-  //         target: LatLng(19.0760, 72.8777),
-  //         zoom: 12,
-  //       ),
-  //     ),
-  //   );
-  // }
   Widget _tripMap() {
     final itinerary = widget.itinerary;
 
