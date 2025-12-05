@@ -261,7 +261,7 @@ class _SelectOptionPlanState extends State<SelectOptionPlan> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => ItinerarySummaryPage(summaryData: response, selectedAirport: widget.selectedAirport,),
+            builder: (_) => ItinerarySummaryPage(summaryData: response, selectedAirport: widget.selectedAirport, ),
           ),
         );
       } catch (e) {

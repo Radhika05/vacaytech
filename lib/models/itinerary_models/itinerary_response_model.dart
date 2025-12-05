@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:intl/intl.dart';
 
+import 'AlternateFlightModel.dart';
+
 class ItineraryResponseModel {
   // keep original json so callers can do itinerary.data["..."]
   final Map<String, dynamic> data;
@@ -28,6 +30,8 @@ class ItineraryResponseModel {
   final String outboundFromCity;
   final String outboundToCity;
   final String outboundToCountry;
+  final int outbondduration;
+  final String outbounddurationUnit;
 
   // ✈️ RETURN FLIGHT
   final String returnAirline;
@@ -36,6 +40,14 @@ class ItineraryResponseModel {
   final String returnArrival;
   final String returnFromCity;
   final String returnToCity;
+  final int returnduration;
+  final String returndurationUnit;
+// 🚗 CAR TRANSFER VALUES
+  final double carDuration;
+  final String carDurationUnit;
+  final List<AlternateFlightModel> alternateFlights;
+
+
 
   ItineraryResponseModel({
     required this.data,
@@ -66,6 +78,9 @@ class ItineraryResponseModel {
     required this.returnArrival,
     required this.returnFromCity,
     required this.returnToCity,
+    required this.carDuration,
+    required this.carDurationUnit, required this.returnduration, required this.returndurationUnit, required this.outbondduration, required this.outbounddurationUnit, required this.alternateFlights,
+
   });
 
   // ✅ copyWith for safe updates
@@ -103,6 +118,11 @@ class ItineraryResponseModel {
       returnArrival: returnArrival,
       returnFromCity: returnFromCity,
       returnToCity: returnToCity,
+
+      carDuration: carDuration,
+      carDurationUnit: carDurationUnit, returnduration: returnduration, returndurationUnit: returndurationUnit, outbondduration: outbondduration, outbounddurationUnit: outbounddurationUnit, alternateFlights: alternateFlights,
+
+
     );
   }
 
@@ -125,8 +145,6 @@ class ItineraryResponseModel {
     final deal = meta['dealDetails'] ?? {};
     final String dealName = deal['dealName'] ?? '';
     final String dealId = deal['dealId']?.toString() ?? '';
-
-    // ✅ PRIORITY ORDER FOR COORDINATES
     double lat = 0.0;
     double lng = 0.0;
 
@@ -151,10 +169,10 @@ class ItineraryResponseModel {
     if (lat == 0.0 && lng == 0.0 && startLocation['longLat'] != null) {
       lat =
           double.tryParse(startLocation['longLat']['latitude'].toString()) ??
-          0.0;
+              0.0;
       lng =
           double.tryParse(startLocation['longLat']['longitude'].toString()) ??
-          0.0;
+              0.0;
     }
 
     // ✅ Date range
@@ -178,20 +196,26 @@ class ItineraryResponseModel {
     // --------------------------------------------------
     // ✈️ OUTBOUND FLIGHT
     // --------------------------------------------------
-    final alternateFlights = json["alternateFLights"] ?? [];
+    // =========================
+// PRIMARY FLIGHT
+// =========================
 
-    String outboundAirline = "";
-    String outboundFlightNumber = "";
-    String outboundDeparture = "";
-    String outboundArrival = "";
-    String outboundFromCity = "";
-    String outboundToCity = "";
-    String outboundToCountry = "";
+    final primaryFlight = json["primaryFlight"] ?? {};
 
-    if (alternateFlights.isNotEmpty) {
-      final outbound = alternateFlights[0]["outboundFLight"] ?? {};
+// OUTBOUND (Primary)
+    String pOutboundAirline = "";
+    String pOutboundFlightNumber = "";
+    String pOutboundDeparture = "";
+    String pOutboundArrival = "";
+    String pOutboundFromCity = "";
+    String pOutboundToCity = "";
+    String pOutboundToCountry = "";
+    int pOutboundDuration = 0;
+    String pOutboundDurationUnit ='';
+// if outbound exists
+    if (primaryFlight["outboundFLight"] != null) {
+      final outbound = primaryFlight["outboundFLight"] ?? {};
 
-      // segment
       final segment = (outbound["segments"] ?? []).isNotEmpty
           ? outbound["segments"][0]
           : {};
@@ -200,54 +224,68 @@ class ItineraryResponseModel {
           ? segment["transportProviders"][0]
           : {};
 
-      outboundAirline = provider["displayCode"] ?? "";
-      outboundFlightNumber = segment["identifier"] ?? "";
-      outboundDeparture = segment["departureTime"] ?? "";
-      outboundArrival = segment["arrivalTime"] ?? "";
+      pOutboundAirline = provider["displayCode"] ?? "";
+      pOutboundFlightNumber = segment["identifier"] ?? "";
+      pOutboundDeparture = segment["departureTime"] ?? "";
+      pOutboundArrival = segment["arrivalTime"] ?? "";
 
       final from = segment["from"] ?? {};
       final to = segment["to"] ?? {};
 
-      outboundFromCity = from["parentCityLocation"]?["name"] ?? "";
-      outboundToCity = to["parentCityLocation"]?["name"] ?? "";
-      outboundToCountry = to["parentCityLocation"]?["countryName"] ?? "";
+      pOutboundFromCity = from["parentCityLocation"]?["name"] ?? "";
+      pOutboundToCity = to["parentCityLocation"]?["name"] ?? "";
+      pOutboundToCountry = to["parentCityLocation"]?["countryName"] ?? "";
+
+      /// 🔥 Outbound Duration Extract Here
+      final dur = outbound["duration"];
+      if (dur != null && dur is Map) {
+        pOutboundDuration = (dur["duration"] as num?)?.toInt() ?? 0;
+        pOutboundDurationUnit = dur["durationUnit"]?.toString() ?? "";
+      }
     }
 
-    // --------------------------------------------------
-    // ✈️ RETURN FLIGHT
-    // --------------------------------------------------
-    String returnAirline = "";
-    String returnFlightNumber = "";
-    String returnDeparture = "";
-    String returnArrival = "";
-    String returnFromCity = "";
-    String returnToCity = "";
 
-    if (alternateFlights.length > 1) {
-      final inbound = alternateFlights[1]["inboundFLight"] ?? {};
+// RETURN (Primary)
+    String pReturnAirline = "";
+    String pReturnFlightNumber = "";
+    String pReturnDeparture = "";
+    String pReturnArrival = "";
+    String pReturnFromCity = "";
+    String pReturnToCity = "";
+    int pReturnduration = 0;
+    String pReturndurationUnit = "";
+
+    if (primaryFlight["duration"] != null) {
+      final durationMap = primaryFlight["duration"]; // <-- this is a MAP
+
+      pReturnduration = (durationMap["duration"] as num?)?.toInt() ?? 0;
+      pReturndurationUnit = durationMap["durationUnit"]?.toString() ?? "";
+    }
+
+
+// if outbound exists
+    if (primaryFlight["inboundFlight"] != null) {
+      final inbound = primaryFlight["inboundFlight"] ?? {};
 
       final seg = (inbound["segments"] ?? []).isNotEmpty
           ? inbound["segments"][0]
           : {};
 
-      returnDeparture = seg["departureTime"] ?? "";
-      returnArrival = seg["arrivalTime"] ?? "";
-
-      // airline code (CX)
       final provider = (seg["transportProviders"] ?? []).isNotEmpty
           ? seg["transportProviders"][0]
           : {};
 
-      returnAirline = provider["displayCode"] ?? "";
-      returnFlightNumber = seg["flightNumber"] ?? "";
+      pReturnAirline = provider["displayCode"] ?? "";
+      pReturnFlightNumber = seg["identifier"] ?? "";
+      pReturnDeparture = seg["departureTime"] ?? "";
+      pReturnArrival = seg["arrivalTime"] ?? "";
 
       final from = seg["from"]?["parentCityLocation"] ?? {};
       final to = seg["to"]?["parentCityLocation"] ?? {};
 
-      returnFromCity = from["name"] ?? "";
-      returnToCity = to["name"] ?? "";
+      pReturnFromCity = from["name"] ?? "";
+      pReturnToCity = to["name"] ?? "";
     }
-
 
     // -----------------------------------------------
     //  BUDGET (NEW)
@@ -267,6 +305,23 @@ class ItineraryResponseModel {
         nights = visit["numberOfNights"] ?? 0;
       }
     }
+// ---------------- CAR DURATION (PORT OF ENTRY TRANSIT) ----------------
+    double carDuration = 0;
+    String carDurationUnit = "";
+
+    final transit = json["portOfEntry"]?["transitDetailsToNextDestination"];
+    if (transit != null && transit["selectedMode"] != null) {
+      final dur = transit["selectedMode"]["duration"];
+      if (dur != null) {
+        carDuration = double.tryParse(dur["duration"].toString()) ?? 0;
+        carDurationUnit = dur["durationUnit"] ?? "";
+      }
+    }
+    //alt flight
+    final altFlights = (json["alternateFlights"] as List? ?? [])
+        .map((e) => AlternateFlightModel.fromJson(e))
+        .toList();
+
 
     return ItineraryResponseModel(
       data: json,
@@ -287,22 +342,26 @@ class ItineraryResponseModel {
       visitStartDate: visitStart,
       visitEndDate: visitEnd,
 
-      outboundAirline: outboundAirline,
-      outboundFlightNumber: outboundFlightNumber,
-      outboundDeparture: outboundDeparture,
-      outboundArrival: outboundArrival,
-      outboundFromCity: outboundFromCity,
-      outboundToCity: outboundToCity,
-      outboundToCountry: outboundToCountry,
+      outboundAirline: pOutboundAirline,
+      outboundFlightNumber: pOutboundFlightNumber,
+      outboundDeparture:pOutboundDeparture,
+      outboundArrival: pOutboundArrival,
+      outboundFromCity: pOutboundFromCity,
+      outboundToCity: pOutboundToCity,
+      outboundToCountry: pOutboundToCountry,
 
 
       // ✈️ RETURN
-      returnAirline: returnAirline,
-      returnFlightNumber: returnFlightNumber,
-      returnDeparture: returnDeparture,
-      returnArrival: returnArrival,
-      returnFromCity: returnFromCity,
-      returnToCity: returnToCity,
+      returnAirline: pReturnAirline,
+      returnFlightNumber: pReturnFlightNumber,
+      returnDeparture: pReturnDeparture,
+      returnArrival: pReturnArrival,
+      returnFromCity: pReturnFromCity,
+      returnToCity: pReturnToCity,
+
+      carDuration: carDuration,
+      carDurationUnit: carDurationUnit, returnduration: pReturnduration, returndurationUnit: pReturndurationUnit, outbondduration: pOutboundDuration, outbounddurationUnit: pOutboundDurationUnit, alternateFlights: altFlights,
+
     );
   }
 }

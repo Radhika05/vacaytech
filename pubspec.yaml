@@ -53,6 +53,8 @@ dependencies:
   firebase_core: ^4.2.1
   intl: ^0.20.2
   google_maps_flutter: ^2.14.0
+  timeline_tile: ^2.0.0
+  glassmorphism: ^3.0.0
 
 dev_dependencies:
   flutter_test:

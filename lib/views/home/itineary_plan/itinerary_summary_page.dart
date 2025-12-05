@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../models/TimelineItem.dart';
-import '../../../models/itinerary_response_model.dart';
+import '../../../models/itinerary_models/super_response.dart';
+import 'TimelineItem.dart';
+import '../../../models/itinerary_models/itinerary_response_model.dart';
+import '_bookingsTabWidget.dart';
+import '_detailsTabWidget.dart';
 import '_summaryTabWidget.dart';
 
 class ItinerarySummaryPage extends StatefulWidget {
   final Map<String, dynamic> summaryData;
   final String selectedAirport;
 
-  const ItinerarySummaryPage({super.key, required this.summaryData,required this.selectedAirport});
+  const ItinerarySummaryPage({super.key, required this.summaryData,required this.selectedAirport,});
+
 
   @override
   State<ItinerarySummaryPage> createState() => _ItinerarySummaryPageState();
@@ -42,6 +46,7 @@ class _ItinerarySummaryPageState extends State<ItinerarySummaryPage>
   Widget build(BuildContext context) {
     // ✅ REAL DATA FROM API RESPONSE
     final itinerary = ItineraryResponseModel.fromJson(widget.summaryData); ///this is store the data of plan trip from the api
+    //final itinerary2 = SuperItineraryResponseModel.fromJson();
     final String city = itinerary.city;
     final String route = itinerary.route;
     final String tripDates = itinerary.dateRange;
@@ -55,14 +60,14 @@ class _ItinerarySummaryPageState extends State<ItinerarySummaryPage>
     List<TimelineItem> timeline = [];
 
     final days = widget.summaryData["daysPlan"] ?? [];
-
-    for (var day in days) {
-      for (var part in day["partDaysPlanned"] ?? []) {
-        for (var item in part["items"] ?? []) {
-          timeline.add(TimelineItem.fromJson(item));
-        }
-      }
-    }
+    //
+    // for (var day in days) {
+    //   for (var part in day["partDaysPlanned"] ?? []) {
+    //     for (var item in part["items"] ?? []) {
+    //       timeline.add(TimelineItem.fromJson(item));
+    //     }
+    //   }
+    // }
 
 
     return Scaffold(
@@ -203,8 +208,17 @@ class _ItinerarySummaryPageState extends State<ItinerarySummaryPage>
                   // if your SummaryTab also needs itinerary, pass it here:
                    itinerary: itinerary,
                 ),
-                _detailsTab(),
-                _bookingsTab(),
+                Detailstab(
+                  tabController: _tabController,
+                  // if your SummaryTab also needs itinerary, pass it here:
+                  itinerary: itinerary,
+                ),
+//                _detailsTab(),
+                BookingsTab(
+                  tabController: _tabController,
+                  // if your SummaryTab also needs itinerary, pass it here:
+                  itinerary: itinerary,
+                ),
               ],
             ),
           ),
@@ -218,37 +232,7 @@ class _ItinerarySummaryPageState extends State<ItinerarySummaryPage>
     );
   }
 
-  // ---------------- DETAILS TAB ----------------
-  Widget _detailsTab() {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF6D365),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Text(
-                "Leave for Bialystok, Poland 00:00 Nov 30",
-                style: TextStyle(fontWeight: FontWeight.w500),
-              ),
-            ),
-          ],
-        )
-      ],
-    );
-  }
 
-  // ---------------- BOOKINGS TAB ----------------
-  Widget _bookingsTab() {
-    return const Center(
-      child: Text(
-        "Sorry! No transportation available",
-        style: TextStyle(fontSize: 14, color: Colors.grey),
-      ),
-    );
-  }
+
+
 }

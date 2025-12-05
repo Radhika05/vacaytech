@@ -3,16 +3,17 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 
 import '../../../controllers/select_option_controller.dart';
-import '../../../models/TimelineItem.dart';
-import '../../../models/itinerary_response_model.dart';
+import '../../../models/TimelineModel.dart';
+import '../../../models/itinerary_models/itinerary_response_model.dart';
+import 'TimelineItem.dart';
+//import '../../../models/itinerary_models/itinerary_response_model.dart';
 import '../../../models/select_option_model.dart';
 
 //enum SummaryViewType { trip, location, dummy }
 
 class SummaryTab extends StatefulWidget {
   final TabController tabController;
-  final ItineraryResponseModel itinerary;
-
+   final ItineraryResponseModel itinerary;
   // ✅ THIS IS THE MISSING FIELD
   final ValueChanged<ItineraryResponseModel>? onCityChanged;
 
@@ -38,7 +39,6 @@ class _SummaryTabState extends State<SummaryTab>
   List<OptionItem> filteredCities = [];
   final FocusNode _searchFocusNode = FocusNode();
   bool showSuggestions = false;
-
 
   @override
   void initState() {
@@ -101,55 +101,114 @@ class _SummaryTabState extends State<SummaryTab>
         Expanded(
           child: TabBarView(
             controller: _tabSummaryController,
-            children: [
-              _tripPlan(),
-              _tripMap(),
-              _tripDestination(),
-            ],
+            children: [_tripPlan(), _tripMap(), _tripDestination()],
           ),
         ),
       ],
     );
   }
 
+  String fmtDate(String iso) {
+    if (iso.isEmpty) return "";
+    final date = DateTime.parse(iso).toLocal();
+    return DateFormat("dd MMM").format(date); // 27 Sep
+  }
+
+  String fmtTime(String iso) {
+    if (iso.isEmpty) return "";
+    final date = DateTime.parse(iso).toLocal();
+    return DateFormat("hh:mm a").format(date); // 09:55 AM
+  }
+
+  String fmtDateTime(String iso) {
+    if (iso.isEmpty) return "";
+    final date = DateTime.parse(iso).toLocal();
+    return DateFormat("dd MMM | hh:mm a").format(date);
+  }
 
   Widget _tripPlan() {
     final itinerary = widget.itinerary;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(
-          itinerary.city,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+        // ✈️ OUTBOUND FLIGHT
+        TimelineItem(
+          data: TimelineModel(
+            icon: Icons.flight_takeoff,
+            iconColor: Colors.green,
+            title: itinerary.route,
+            details: [
+              "${itinerary.outboundFlightNumber} | "
+                  "Dep: ${fmtDate(itinerary.outboundDeparture)} ${fmtTime(itinerary.outboundDeparture)}",
+              "Arr: ${fmtDate(itinerary.outboundArrival)} ${fmtTime(itinerary.outboundArrival)}",
+            ],
+          ),
+          index: 0,
         ),
-        const SizedBox(height: 4),
-       // Text(itinerary.nights as String),
-        const SizedBox(height: 2),
-        Text(itinerary.dateRange),
-        Text("outboundAirline "+ itinerary.outboundAirline),
-        Text("outboundFlightNumber "+itinerary.outboundFlightNumber),
-        Text("outboundDeparture "+itinerary.outboundDeparture),
-        Text("outboundArrival "+itinerary.outboundArrival),
-        SizedBox(height: 20,),
-        Text("Airline: ${itinerary.returnAirline}",
-            style: const TextStyle(fontSize: 14)),
+        const SizedBox(height: 30),
 
-        Text("Flight Number: ${itinerary.returnFlightNumber}",
-            style: const TextStyle(fontSize: 14)),
+        // 🏙 STAY + DESTINATION
+        TimelineItem(
+          data: TimelineModel(
+            icon: Icons.location_on,
+            iconColor: Colors.blue,
+            title: itinerary.city,
+            details: [
+              "Arrived from ${itinerary.outboundFromCity}",
+              "Depart from ${itinerary.outboundToCity}, ${itinerary.outboundToCountry}",
+            ],
+          ),
+          index: 1,
+        ),
+        const SizedBox(height: 30),
 
-        Text("Departure: ${itinerary.returnDeparture}",
-            style: const TextStyle(fontSize: 14)),
+        // 🚗 Car or Transfer Details
+        TimelineItem(
+          data: TimelineModel(
+            icon: Icons.car_rental,
+            iconColor: Colors.orange,
+            title: "${(itinerary.carDuration * 60).toInt()} minutes drive",
+            details: const ["Transfer to destination"],
+          ),
+          index: 2,
+        ),
+        const SizedBox(height: 30),
 
-        Text("Arrival: ${itinerary.returnArrival}",
-            style: const TextStyle(fontSize: 14)),
+        // 🏨 HOTEL STAY PERIOD
+        TimelineItem(
+          data: TimelineModel(
+            icon: Icons.hotel,
+            iconColor: Colors.purple,
+            title:
+                "${itinerary.outboundFromCity}, ${itinerary.outboundToCountry}",
+            details: [
+              "${itinerary.nights} Nights Stay",
+              "${fmtDate(itinerary.visitStartDate)} - ${fmtDate(itinerary.visitEndDate)}",
+            ],
+          ),
+          index: 3,
+        ),
+        const SizedBox(height: 30),
 
-        Text("From: ${itinerary.returnFromCity}",
-            style: const TextStyle(fontSize: 14)),
-
-        Text("To: ${itinerary.returnToCity}",
-            style: const TextStyle(fontSize: 14)),
+        // ✈️ RETURN FLIGHT
+        TimelineItem(
+          data: TimelineModel(
+            icon: Icons.flight_land,
+            iconColor: Colors.green,
+            title:
+                "${itinerary.returnFromCity}, ${itinerary.outboundToCountry}",
+            details: [
+              "${itinerary.returnFlightNumber} | "
+                  "Dep: ${fmtDate(itinerary.returnDeparture)} ${fmtTime(itinerary.returnDeparture)}",
+              "Arr: ${fmtDate(itinerary.returnArrival)} ${fmtTime(itinerary.returnArrival)}",
+            ],
+          ),
+          index: 4,
+        ),
       ],
     );
+
+
   }
 
   Widget _tripMap() {
@@ -217,9 +276,9 @@ class _SummaryTabState extends State<SummaryTab>
                 filteredCities = cityController.cities
                     .where(
                       (city) => city.title.toLowerCase().contains(
-                    value.toLowerCase(),
-                  ),
-                )
+                        value.toLowerCase(),
+                      ),
+                    )
                     .toList();
               });
             },
@@ -252,7 +311,7 @@ class _SummaryTabState extends State<SummaryTab>
                       backgroundImage: city.photoUrl.isNotEmpty
                           ? NetworkImage(city.photoUrl)
                           : const AssetImage("assets/images/paris.png")
-                      as ImageProvider,
+                                as ImageProvider,
                     ),
                     title: Text(city.title),
                     subtitle: Text(city.country),
@@ -294,11 +353,11 @@ class _SummaryTabState extends State<SummaryTab>
               borderRadius: BorderRadius.circular(16),
               image: DecorationImage(
                 image:
-                (selectedCity != null && selectedCity!.photoUrl.isNotEmpty)
+                    (selectedCity != null && selectedCity!.photoUrl.isNotEmpty)
                     ? NetworkImage(selectedCity!.photoUrl)
                     : NetworkImage(
-                  "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
-                ), // ✅ fallback network image
+                        "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
+                      ), // ✅ fallback network image
                 fit: BoxFit.cover,
               ),
             ),
