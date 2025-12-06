@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../models/itinerary_models/itinerary_response_model.dart';
+import 'flight_options_page.dart .dart';
 
 class Detailstab extends StatefulWidget {
   final TabController tabController;
@@ -125,15 +126,29 @@ class _DetailstabState extends State<Detailstab> {
 
                 /// FULL VIEW BUTTON
                 Center(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 24),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(25),
-                      border: Border.all(color: Colors.blue,width: 1.6),
+                  child: GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => FlightOptionsPage(itinerary: widget.itinerary),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 24),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(25),
+                        border: Border.all(color: Colors.blue, width: 1.6),
+                      ),
+                      child: const Text(
+                        "View Full Details",
+                        style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold),
+                      ),
                     ),
-                    child: const Text("View Full Details",style: TextStyle(color: Colors.blue,fontWeight: FontWeight.bold)),
                   ),
-                ),
+                )
+
               ],
             ),
           ),

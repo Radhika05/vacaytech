@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../models/itinerary_models/super_response.dart';
 import 'TimelineItem.dart';
 import '../../../models/itinerary_models/itinerary_response_model.dart';
 import '_bookingsTabWidget.dart';

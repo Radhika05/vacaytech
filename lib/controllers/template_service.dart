@@ -3,7 +3,6 @@ import 'package:http/http.dart' as http;
 import '../models/template_metadata_model.dart';
 
 class TemplateService {
-
   static const String url =
       "http://216.48.180.46:9998/tripplannerB2B/planB2B/itineraryTemplates/v2/metadata";
 
@@ -12,7 +11,6 @@ class TemplateService {
       "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3NjMxOTIxNjUsInN1YiI6Inphbmp1cm5lYW51akBnbWFpbC5jb20iLCJpc3MiOiJWb3lhemVyIn0.vwrCmeCuSWNeNyub2GIALTudVjqNoSeV-srKzmqHV74";
 
   static Future<List<TemplateItem>> fetchTemplates() async {
-
     print("📡 Hitting Template API: $url");
     print("🔐 Using Token: $_token");
 
@@ -41,7 +39,6 @@ class TemplateService {
   }
 }
 
-
 class TemplateDetailsService {
   static const String _token =
       "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3NjMxOTIxNjUsInN1YiI6Inphbmp1cm5lYW51akBnbWFpbC5jb20iLCJpc3MiOiJWb3lhemVyIn0.vwrCmeCuSWNeNyub2GIALTudVjqNoSeV-srKzmqHV74";
@@ -50,7 +47,8 @@ class TemplateDetailsService {
   /// 🔥 Fetch Template Details by itineraryId
   /// ---------------------------------------------------------
   static Future<Map<String, dynamic>?> fetchTemplateDetails(
-      String itineraryId) async {
+    String itineraryId,
+  ) async {
     final url =
         "http://216.48.180.46:9998/tripplannerB2B/planB2B/itineraryTemplates/v2/$itineraryId";
 
@@ -69,7 +67,27 @@ class TemplateDetailsService {
       print("📦 Body: ${response.body}");
 
       if (response.statusCode == 200) {
-        return json.decode(response.body);
+        final data = json.decode(response.body);
+
+        // 🔍 Debug: Check if key exists
+        print("🔍 Keys in response: ${data.keys}");
+
+        // 🔍 Debug: Check alternateFLights existence
+        print(
+          "✈️ alternateFLights exists: ${data.containsKey("alternateFLights")}",
+        );
+
+        // 🔍 Debug the raw alternate flight list
+        print("✈️ Raw alternateFLights: ${data["alternateFLights"]}");
+
+        // 🔍 If list exists, print first entry
+        if (data["alternateFLights"] is List &&
+            data["alternateFLights"].isNotEmpty) {
+          print("✈️ First Alternate Flight Object:");
+          print(data["alternateFLights"][0]);
+        }
+
+        return data;
       }
       return null;
     } catch (e) {

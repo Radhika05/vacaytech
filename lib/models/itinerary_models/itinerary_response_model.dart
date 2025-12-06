@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:intl/intl.dart';
 
 import 'AlternateFlightModel.dart';
+import 'DaysPlan/DaysPlan.dart';
 
 class ItineraryResponseModel {
   // keep original json so callers can do itinerary.data["..."]
@@ -42,10 +43,12 @@ class ItineraryResponseModel {
   final String returnToCity;
   final int returnduration;
   final String returndurationUnit;
-// 🚗 CAR TRANSFER VALUES
+  // 🚗 CAR TRANSFER VALUES
   final double carDuration;
   final String carDurationUnit;
-  final List<AlternateFlightModel> alternateFlights;
+  //list of alternate flights
+  final List<AlternateFLight> alternateFlights;
+  final List<DaysPlan> daysPlan;
 
 
 
@@ -79,7 +82,7 @@ class ItineraryResponseModel {
     required this.returnFromCity,
     required this.returnToCity,
     required this.carDuration,
-    required this.carDurationUnit, required this.returnduration, required this.returndurationUnit, required this.outbondduration, required this.outbounddurationUnit, required this.alternateFlights,
+    required this.carDurationUnit, required this.returnduration, required this.returndurationUnit, required this.outbondduration, required this.outbounddurationUnit, required this.alternateFlights,required this.daysPlan
 
   });
 
@@ -118,7 +121,7 @@ class ItineraryResponseModel {
       returnArrival: returnArrival,
       returnFromCity: returnFromCity,
       returnToCity: returnToCity,
-
+      daysPlan: daysPlan,
       carDuration: carDuration,
       carDurationUnit: carDurationUnit, returnduration: returnduration, returndurationUnit: returndurationUnit, outbondduration: outbondduration, outbounddurationUnit: outbounddurationUnit, alternateFlights: alternateFlights,
 
@@ -318,10 +321,15 @@ class ItineraryResponseModel {
       }
     }
     //alt flight
-    final altFlights = (json["alternateFlights"] as List? ?? [])
-        .map((e) => AlternateFlightModel.fromJson(e))
+    // ---------------- ALTERNATE FLIGHTS ----------------
+    final alternateFlights = (json["alternateFLights"] as List? ?? [])
+        .map((e) => AlternateFLight.fromJson(e))
         .toList();
 
+
+    final dayPlan = (json["daysPlan"] as List? ?? [])
+        .map((e) => DaysPlan.fromJson(e))
+        .toList();
 
     return ItineraryResponseModel(
       data: json,
@@ -360,7 +368,7 @@ class ItineraryResponseModel {
       returnToCity: pReturnToCity,
 
       carDuration: carDuration,
-      carDurationUnit: carDurationUnit, returnduration: pReturnduration, returndurationUnit: pReturndurationUnit, outbondduration: pOutboundDuration, outbounddurationUnit: pOutboundDurationUnit, alternateFlights: altFlights,
+      carDurationUnit: carDurationUnit, returnduration: pReturnduration, returndurationUnit: pReturndurationUnit, outbondduration: pOutboundDuration, outbounddurationUnit: pOutboundDurationUnit, alternateFlights: alternateFlights,daysPlan: dayPlan,
 
     );
   }
