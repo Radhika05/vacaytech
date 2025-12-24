@@ -10,14 +10,15 @@ class LocationService {
   static const String bearerToken =
       "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3MDE2Nzc4OTgsInN1YiI6InNodWJoYW12YXNrZXJAZm9yY2Vib2x0LmNvbSIsImlzcyI6IlZveWF6ZXIifQ.-wm2y_MeiUdLB26Ksv2AxeFE4fZXCY8L6IJ7lSAGRBE";
 
-  // ----------------------------------------------------------------------
-  // Get Current Location
-  // ----------------------------------------------------------------------
+  // ------------------------------------------------------------
+  // GET CURRENT LOCATION
+  // ------------------------------------------------------------
   static Future<Position> getCurrentLocation() async {
     debugPrint("📌 Checking location services...");
 
-    bool enabled = await Geolocator.isLocationServiceEnabled();
-    if (!enabled) throw "Location Services Disabled";
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      throw Exception("Location Services Disabled");
+    }
 
     LocationPermission permission = await Geolocator.checkPermission();
 
@@ -26,7 +27,7 @@ class LocationService {
     }
 
     if (permission == LocationPermission.deniedForever) {
-      throw "Location Permanently Denied";
+      throw Exception("Location Permanently Denied");
     }
 
     return await Geolocator.getCurrentPosition(
@@ -34,73 +35,96 @@ class LocationService {
     );
   }
 
-  // ----------------------------------------------------------------------
-  // Fetch Nearest Airport + City
-  // ----------------------------------------------------------------------
+  // ------------------------------------------------------------
+  // FETCH NEAREST AIRPORT + CITY (FIXED)
+  // ------------------------------------------------------------
   static Future<Map<String, String>> getNearestAirportAndCity() async {
-    debugPrint("🚀 Fetching current location...");
-    Position pos = await getCurrentLocation();
+    try {
+      debugPrint("🚀 Fetching current location...");
+      final pos = await getCurrentLocation();
 
-    debugPrint("📍 LAT: ${pos.latitude}, LNG: ${pos.longitude}");
+      debugPrint("📍 LAT: ${pos.latitude}, LNG: ${pos.longitude}");
 
-    final body = {
-      "airportNameSearch": "",
-      "searchbyAirportName": true,
-      "userMetadata": {
-        "currencyISOCode": "INR",
-        "homeLocation": {
-          "IATACode": "DEL",
-          "ISOCode": "IN",
-          "longLat": {
-            "latitude": pos.latitude,
-            "longitude": pos.longitude,
-            "unit": "degree"
+      final body = {
+        "airportNameSearch": "",
+        "searchbyAirportName": true,
+        "userMetadata": {
+          "currencyISOCode": "INR",
+          "homeLocation": {
+            "IATACode": "DEL",
+            "ISOCode": "IN",
+            "longLat": {
+              "latitude": pos.latitude,
+              "longitude": pos.longitude,
+              "unit": "degree"
+            },
+            "utcOffsetHours": 0
           },
-          "utcOffsetHours": 0
-        },
-        "locale": "en_IN"
-      }
-    };
-
-    debugPrint("📤 Sending Request Body → $body");
-
-    final response = await http.post(
-      Uri.parse(apiUrl),
-      headers: {
-        "Authorization": "Bearer $bearerToken",
-        "Content-Type": "application/json",
-      },
-      body: jsonEncode(body),
-    );
-
-    debugPrint("🌍 API Status Code: ${response.statusCode}");
-    debugPrint("🌍 Raw API Response: ${response.body}");
-
-    if (response.statusCode != 200) {
-      return {"city": "Unknown", "airport": "Unknown"};
-    }
-
-    final data = jsonDecode(response.body);
-
-    // ✅ CORRECT HANDLING FOR OBJECT RESPONSE
-    if (data is Map) {
-      final city = data["parentCityLocation"]?["name"] ?? "Unknown City";
-      final airport = data["name"] ?? "Unknown Airport";
-
-      debugPrint("✅ Parsed City: $city");
-      debugPrint("✅ Parsed Airport: $airport");
-
-      return {
-        "city": city,
-        "airport": airport,
+          "locale": "en_IN"
+        }
       };
-    }
 
-    debugPrint("⚠ Unexpected API format");
-    return {"city": "Unknown", "airport": "Unknown"};
+      debugPrint("📤 Sending Request Body → $body");
+
+      final response = await http.post(
+        Uri.parse(apiUrl),
+        headers: {
+          "Authorization": "Bearer $bearerToken",
+          "Content-Type": "application/json",
+        },
+        body: jsonEncode(body),
+      );
+
+      debugPrint("🌍 API Status Code: ${response.statusCode}");
+      debugPrint("🌍 Raw API Response: ${response.body}");
+
+      if (response.statusCode != 200) {
+        return _fallback();
+      }
+
+      final decoded = jsonDecode(response.body);
+
+      // ✅ CORRECT HANDLING: API RETURNS LIST
+      if (decoded is List && decoded.isNotEmpty) {
+        final first = decoded.first as Map<String, dynamic>;
+
+        final city =
+            first["parentCityLocation"]?["name"]?.toString() ?? "Unknown City";
+
+        final airport =
+            first["name"]?.toString() ?? "Unknown Airport";
+
+        debugPrint("✅ Parsed City → $city");
+        debugPrint("✅ Parsed Airport → $airport");
+
+        return {
+          "city": city,
+          "airport": airport,
+        };
+      }
+
+      debugPrint("⚠ API returned empty list");
+      return _fallback();
+    } catch (e, s) {
+      debugPrint("❌ LOCATION ERROR: $e");
+      debugPrint("STACK: $s");
+      return _fallback();
+    }
   }
 
-  // Request permission wrapper
+  // ------------------------------------------------------------
+  // FALLBACK
+  // ------------------------------------------------------------
+  static Map<String, String> _fallback() {
+    return {
+      "city": "Unknown",
+      "airport": "Unknown",
+    };
+  }
+
+  // ------------------------------------------------------------
+  // PERMISSION WRAPPER
+  // ------------------------------------------------------------
   static Future<bool> requestLocationPermission() async {
     LocationPermission permission = await Geolocator.checkPermission();
 

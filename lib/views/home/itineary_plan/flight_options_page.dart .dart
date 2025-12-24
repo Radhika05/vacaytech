@@ -47,31 +47,34 @@ class _FlightOptionsPageState extends State<FlightOptionsPage> {
                 ),
 
                 // --------- SORTING LOGIC HERE ---------
-                Builder(builder: (_) {
-                  List<AlternateFLight> sortedFlights = [...alternates];
+                Builder(
+                  builder: (_) {
+                    List<AlternateFLight> sortedFlights = [...alternates];
 
-                  if (selectedFilter == "Cheapest") {
-                    sortedFlights.sort((a, b) =>
-                        (a.price?.totalCost ?? double.infinity)
-                            .compareTo(b.price?.totalCost ?? double.infinity));
-                  }
+                    if (selectedFilter == "Cheapest") {
+                      sortedFlights.sort(
+                        (a, b) => (a.price?.totalCost ?? double.infinity)
+                            .compareTo(b.price?.totalCost ?? double.infinity),
+                      );
+                    }
 
-                  if (selectedFilter == "Fastest") {
-                    sortedFlights.sort((a, b) =>
-                        (a.duration?.duration ?? double.infinity)
-                            .compareTo(b.duration?.duration ?? double.infinity));
-                  }
+                    if (selectedFilter == "Fastest") {
+                      sortedFlights.sort(
+                        (a, b) => (a.duration?.duration ?? double.infinity)
+                            .compareTo(b.duration?.duration ?? double.infinity),
+                      );
+                    }
 
-                  return Column(
-                    children: sortedFlights
-                        .map((alt) => _buildAlternateCard(alt))
-                        .toList(),
-                  );
-                }),
+                    return Column(
+                      children: sortedFlights
+                          .map((alt) => _buildAlternateCard(alt))
+                          .toList(),
+                    );
+                  },
+                ),
               ],
             ),
-          )
-,
+          ),
         ],
       ),
     );
@@ -90,8 +93,9 @@ class _FlightOptionsPageState extends State<FlightOptionsPage> {
           .where((a) => a.price?.totalCost != null)
           .toList();
 
-      final cheapest = flights.reduce((a, b) =>
-      a.price!.totalCost! < b.price!.totalCost! ? a : b);
+      final cheapest = flights.reduce(
+        (a, b) => a.price!.totalCost! < b.price!.totalCost! ? a : b,
+      );
 
       return alt == cheapest;
     }
@@ -162,7 +166,8 @@ class _FlightOptionsPageState extends State<FlightOptionsPage> {
       child: ListTile(
         title: const Text("Primary Flight"),
         subtitle: Text(
-            "${i.outboundFromCity} → ${i.outboundToCity}\nFlight: ${i.outboundFlightNumber}"),
+          "${i.outboundFromCity} → ${i.outboundToCity}\nFlight: ${i.outboundFlightNumber}",
+        ),
         trailing: Text("₹ ${i.tripCost}"),
       ),
     );
@@ -191,14 +196,19 @@ class _FlightOptionsPageState extends State<FlightOptionsPage> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  "Option",// • ${alt.transportType ?? ''}
+                  "Option", // • ${alt.transportType ?? ''}
                   style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.bold),
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 Text(
                   "₹ ${alt.price?.totalCost?.toStringAsFixed(0) ?? "--"}",
                   style: const TextStyle(
-                      fontSize: 16, color: Colors.blue, fontWeight: FontWeight.bold),
+                    fontSize: 16,
+                    color: Colors.blue,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
@@ -280,7 +290,7 @@ class _FlightOptionsPageState extends State<FlightOptionsPage> {
     required String arrDate,
     required String duration,
     required String flightNo,
-  }) {
+   }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -288,9 +298,18 @@ class _FlightOptionsPageState extends State<FlightOptionsPage> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(from, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-            Text(depTime, style: const TextStyle(fontSize: 12, color: Colors.black54)),
-            Text(depDate, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+            Text(
+              from,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            ),
+            Text(
+              depTime,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+            Text(
+              depDate,
+              style: const TextStyle(fontSize: 11, color: Colors.grey),
+            ),
           ],
         ),
 
@@ -300,19 +319,32 @@ class _FlightOptionsPageState extends State<FlightOptionsPage> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(to, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-            Text(arrTime, style: const TextStyle(fontSize: 12, color: Colors.black54)),
-            Text(arrDate, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+            Text(
+              to,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            ),
+            Text(
+              arrTime,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+            Text(
+              arrDate,
+              style: const TextStyle(fontSize: 11, color: Colors.grey),
+            ),
           ],
         ),
 
         /// DURATION
-        Text(duration,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+        Text(
+          duration,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+        ),
 
         /// FLIGHT NUMBER
-        Text(flightNo,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+        // Text(
+        //   flightNo,
+        //   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+        // ),
       ],
     );
   }

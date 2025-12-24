@@ -26,13 +26,24 @@ class _DetailstabState extends State<Detailstab> {
     return "${h}h ${m}m";
   }
 
-  /// Format Date : 2025-05-27 → 27 Sept 2025
-  String formatDate(String iso) =>
-      DateFormat("dd MMM yyyy").format(DateTime.parse(iso));
+  String formatDate(String? value) {
+    if (value == null || value.isEmpty) return "--";
 
-  /// Format Time : 20:50 → 08:50 PM
-  String formatTime(String iso) =>
-      DateFormat("hh:mm a").format(DateTime.parse(iso));
+    final dt = DateTime.tryParse(value);
+    if (dt == null) return "--";
+
+    return DateFormat("dd MMM yyyy").format(dt);
+  }
+
+  String formatTime(String? value) {
+    if (value == null || value.isEmpty) return "--";
+
+    final dt = DateTime.tryParse(value);
+    if (dt == null) return "--";
+
+    return DateFormat("hh:mm a").format(dt);
+  }
+
 
 
   @override

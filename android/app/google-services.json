@@ -23,6 +23,30 @@
           }
         },
         {
+          "client_id": "103885306234-5a5eperoibsqiciacl0vs4sbrml6od0k.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.zapmytripb2b",
+            "certificate_hash": "c91bb68a96b5c006ef31ba511335100866a3e5de"
+          }
+        },
+        {
+          "client_id": "103885306234-8ctu1a8vrf5le81uasaleh0e5cfup2se.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.zapmytripb2b",
+            "certificate_hash": "8c7602ec19ffd66e016dc80f18519111cfc11f17"
+          }
+        },
+        {
+          "client_id": "103885306234-kdloqgbok2i14j5jorc7q4t0ds3entsn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.zapmytripb2b",
+            "certificate_hash": "91942862d17b6de216bf1f3fd5b3e88cad0d5e30"
+          }
+        },
+        {
           "client_id": "103885306234-9u6fmu1k62j7ke2vsglpf9udrs9u8a2p.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -41,6 +65,13 @@
             {
               "client_id": "103885306234-9u6fmu1k62j7ke2vsglpf9udrs9u8a2p.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "103885306234-3rso4j3tpcung6k9to34jv5n15o3u2o2.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.zapmytripb2b"
+              }
             }
           ]
         }
@@ -54,6 +85,14 @@
         }
       },
       "oauth_client": [
+        {
+          "client_id": "103885306234-a38h8p9ktvgjn6bpmck7r5kacrtm1iq6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.zapmytripb2b.production",
+            "certificate_hash": "91942862d17b6de216bf1f3fd5b3e88cad0d5e30"
+          }
+        },
         {
           "client_id": "103885306234-tkjmivonml0em303m8i0tlv1tk5cjs9n.apps.googleusercontent.com",
           "client_type": 1,
@@ -81,6 +120,13 @@
             {
               "client_id": "103885306234-9u6fmu1k62j7ke2vsglpf9udrs9u8a2p.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "103885306234-3rso4j3tpcung6k9to34jv5n15o3u2o2.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.zapmytripb2b"
+              }
             }
           ]
         }

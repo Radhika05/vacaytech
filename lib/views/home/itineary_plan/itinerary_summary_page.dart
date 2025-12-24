@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'TimelineItem.dart';
 import '../../../models/itinerary_models/itinerary_response_model.dart';
@@ -39,6 +40,99 @@ class _ItinerarySummaryPageState extends State<ItinerarySummaryPage>
   void dispose() {
     _tabController.dispose();
     super.dispose();
+  }
+  void _showItineraryActions(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 25),
+          child: GridView.count(
+            shrinkWrap: true,
+            crossAxisCount: 3,
+            mainAxisSpacing: 25,
+            crossAxisSpacing: 20,
+            children: [
+              _actionItem(
+                icon: Icons.comment,
+                label: "Comments",
+                onTap: () {
+                  Navigator.pop(context);
+                  debugPrint("Comments tapped");
+                },
+              ),
+              _actionItem(
+                icon: Icons.share,
+                label: "Share",
+                onTap: () {
+                  Navigator.pop(context);
+
+                 //final text = buildItineraryShareText(widget.itinerary);
+
+                  Share.share(
+                    "text",
+                    subject: "My Trip Itinerary",
+                  );
+                },
+              ),
+
+              _actionItem(
+                icon: Icons.copy,
+                label: "Duplicate",
+                onTap: () {
+                  Navigator.pop(context);
+                  debugPrint("Duplicate tapped");
+                },
+              ),
+              _actionItem(
+                icon: Icons.edit,
+                label: "Modify Name",
+                onTap: () {
+                  Navigator.pop(context);
+                  debugPrint("Modify Name tapped");
+                },
+              ),
+              _actionItem(
+                icon: Icons.refresh,
+                label: "Refresh Itinerary",
+                onTap: () {
+                  Navigator.pop(context);
+                  debugPrint("Refresh tapped");
+                },
+              ),
+              _actionItem(
+                icon: Icons.thumb_up,
+                label: "Change State",
+                onTap: () {
+                  Navigator.pop(context);
+                  debugPrint("Change State tapped");
+                },
+              ),
+              _actionItem(
+                icon: Icons.swap_horiz,
+                label: "Move To Other\nInstance",
+                onTap: () {
+                  Navigator.pop(context);
+                  debugPrint("Move Instance tapped");
+                },
+              ),
+              _actionItem(
+                icon: Icons.save,
+                label: "Save As\nTemplate",
+                onTap: () {
+                  Navigator.pop(context);
+                  debugPrint("Save Template tapped");
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -225,13 +319,62 @@ class _ItinerarySummaryPageState extends State<ItinerarySummaryPage>
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.deepOrange,
-        onPressed: () {},
+        onPressed: () {
+          _showItineraryActions(context);
+        },
         child: const Icon(Icons.add),
       ),
     );
   }
 
+  Widget _actionItem({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
 
+          Icon(icon, size: 36, color: Colors.blueGrey),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String buildItineraryShareText(ItineraryResponseModel i) {
+    return '''
+✈️ Trip Itinerary
+
+📍 ${i.outboundFromCity} → ${i.outboundToCity}
+📅 ${i.visitStartDate} - ${i.visitEndDate}
+
+✈️ Outbound:
+${i.outboundFlightNumber}
+Departure: ${i.outboundDeparture}
+Arrival: ${i.outboundArrival}
+
+✈️ Return:
+${i.returnFlightNumber}
+Departure: ${i.returnDeparture}
+Arrival: ${i.returnArrival}
+
+💰 Total Cost: INR ${i.tripCost}
+
+Shared via Vacays App
+''';
+  }
 
 
 }

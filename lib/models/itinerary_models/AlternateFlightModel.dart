@@ -15,6 +15,7 @@ class AlternateFLight {
   final String? flightProvider;
   final String? allProviders;
 
+
   AlternateFLight({
     this.duration,
     this.transportType,

@@ -3,7 +3,9 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:vacays_flutter/models/itinerary_models/AlternateFlightModel.dart';
 import '../../../models/itinerary_models/DaysPlan/DaysPlan.dart';
+import '../../../models/itinerary_models/DaysPlan/alternative_hotel.dart';
 import '../../../models/itinerary_models/itinerary_response_model.dart';
+import 'alternative_hotel_details_page.dart';
 import 'flight_options_page.dart .dart';
 
 class BookingsTab extends StatefulWidget {
@@ -51,6 +53,7 @@ class _BookingsTabState extends State<BookingsTab>
   /// Format Time : 20:50 → 08:50 PM
   String formatTime(String iso) =>
       DateFormat("hh:mm a").format(DateTime.parse(iso));
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -90,9 +93,9 @@ class _BookingsTabState extends State<BookingsTab>
     final firstAlt = itinerary.alternateFlights.isNotEmpty
         ? itinerary.alternateFlights[0]
         : null;
-    return           Column(
+    return Column(
       children: [
-        SizedBox(height: 30,),
+        SizedBox(height: 30),
         Container(
           width: double.infinity,
           margin: const EdgeInsets.symmetric(horizontal: 12),
@@ -115,11 +118,19 @@ class _BookingsTabState extends State<BookingsTab>
                     children: [
                       TextSpan(
                         text: "INR ${itinerary.tripCost} ",
-                        style: const TextStyle(color: Colors.blue,fontSize: 15,fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          color: Colors.blue,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const TextSpan(
                         text: "Total cost",
-                        style: TextStyle(color: Colors.black,fontSize: 12,fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ),
@@ -165,24 +176,30 @@ class _BookingsTabState extends State<BookingsTab>
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => FlightOptionsPage(itinerary: widget.itinerary),
+                        builder: (_) =>
+                            FlightOptionsPage(itinerary: widget.itinerary),
                       ),
                     );
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 24),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 10,
+                      horizontal: 24,
+                    ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(25),
                       border: Border.all(color: Colors.blue, width: 1.6),
                     ),
                     child: const Text(
                       "View Full Details",
-                      style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: Colors.blue,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
-              )
-
+              ),
             ],
           ),
         ),
@@ -426,8 +443,86 @@ class _BookingsTabState extends State<BookingsTab>
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: const [
-                    Icon(Icons.edit, color: Colors.blue),
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        final altHotels = itinerary.daysPlan[0]
+                            .partDaysPlanned[0].alternativeHotels;
+
+                        if (altHotels.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text(
+                                "No alternative hotels available")),
+                          );
+                          return;
+                        }
+
+                        showModalBottomSheet(
+                          context: context,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(18)),
+                          ),
+                          builder: (_) {
+                            return Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.08),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                                border: Border.all(
+                                  color: Colors.grey.withOpacity(0.15),
+                                ),
+                              ),
+                              height: 400,
+                              child: ListView.builder(
+                                itemCount: altHotels.length,
+                                itemBuilder: (context, index) {
+                                  final alt = altHotels[index];
+
+                                  return ListTile(
+                                    // leading: CircleAvatar(
+                                    //   backgroundImage: alt.primaryUri != null
+                                    //       ? NetworkImage(alt.primaryUri!)
+                                    //       : null,
+                                    //   child: alt.primaryUri == null
+                                    //       ? const Icon(Icons.hotel)
+                                    //       : null,
+                                    // ),
+                                    title: Text(alt.name ?? "Unnamed Hotel"),
+                                    subtitle: Text(alt.shortDescription ??
+                                        "No description"),
+                                    trailing: const Icon(Icons.arrow_forward),
+                                    onTap: () {
+                                      Navigator.pop(
+                                          context); // close bottom sheet
+
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              AlternativeHotelDetailsPage(
+                                                hotel: alt, // 👈 PASS SELECTED HOTEL
+                                              ),
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
+                              ),
+                            );
+                          },
+                        );
+                      },
+                      child: const Icon(Icons.edit, color: Colors.blue),
+                    ),
+
+
                     Icon(Icons.delete, color: Colors.red),
                     Icon(Icons.swap_vert, color: Colors.blue),
                   ],
@@ -439,6 +534,7 @@ class _BookingsTabState extends State<BookingsTab>
       ],
     );
   }
+
   Widget _flightBlock({
     required String from,
     required String to,
@@ -454,35 +550,66 @@ class _BookingsTabState extends State<BookingsTab>
       children: [
 
         /// FROM BLOCK
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(from,style: const TextStyle(fontSize: 15,fontWeight: FontWeight.w700)),
-          Text(depTime,style: const TextStyle(fontSize: 12,color: Colors.black54)),
-          Text(depDate,style: const TextStyle(fontSize: 11,color: Colors.grey)),
-        ]),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              from,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            ),
+            Text(
+              depTime,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+            Text(
+              depDate,
+              style: const TextStyle(fontSize: 11, color: Colors.grey),
+            ),
+          ],
+        ),
 
         const Icon(Icons.arrow_right_alt, color: Colors.amber, size: 28),
 
         /// TO BLOCK
-        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(to,style: const TextStyle(fontSize: 15,fontWeight: FontWeight.w700)),
-          Text(arrTime,style: const TextStyle(fontSize: 12,color: Colors.black54)),
-          Text(arrDate,style: const TextStyle(fontSize: 11,color: Colors.grey)),
-        ]),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              to,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            ),
+            Text(
+              arrTime,
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+            Text(
+              arrDate,
+              style: const TextStyle(fontSize: 11, color: Colors.grey),
+            ),
+          ],
+        ),
 
         /// DURATION
         Padding(
           padding: const EdgeInsets.only(left: 12),
-          child: Text(duration,style: const TextStyle(fontWeight: FontWeight.bold,fontSize: 13)),
+          child: Text(
+            duration,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+          ),
         ),
 
         /// FLIGHT NUMBER
         Padding(
           padding: const EdgeInsets.only(left: 10),
-          child: Text(flightNo,style: const TextStyle(fontSize: 12,fontWeight: FontWeight.w500)),
+          child: Text(
+            flightNo,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+          ),
         ),
       ],
     );
   }
+
   List<Attraction> getAllAttractions(ItineraryResponseModel itinerary) {
     List<Attraction> all = [];
 
@@ -523,7 +650,7 @@ class _BookingsTabState extends State<BookingsTab>
 
         /// ------------------ IMAGE ------------------
         final imageUrl =
-            (t.images.isNotEmpty && t.images.first.photoURL != null)
+        (t.images.isNotEmpty && t.images.first.photoURL != null)
             ? t.images.first.photoURL!
             : "https://via.placeholder.com/150";
 
@@ -560,6 +687,7 @@ class _BookingsTabState extends State<BookingsTab>
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+
                   /// IMAGE LEFT
                   ClipRRect(
                     borderRadius: const BorderRadius.only(
@@ -612,6 +740,7 @@ class _BookingsTabState extends State<BookingsTab>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+
                           /// TITLE
                           Text(
                             t.name ?? "",
@@ -711,8 +840,9 @@ class _BookingsTabState extends State<BookingsTab>
   }
 
   Widget _tripDiscount() {
-    final TextEditingController marginCtrl =
-    TextEditingController(text: "10.0");
+    final TextEditingController marginCtrl = TextEditingController(
+      text: "10.0",
+    );
 
     final TextEditingController nameCtrl = TextEditingController();
     final TextEditingController priceCtrl = TextEditingController();
@@ -799,11 +929,15 @@ class _BookingsTabState extends State<BookingsTab>
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: const [
-                Text("Total cost",
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                Text(
+                  "Total cost",
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
                 Icon(Icons.arrow_forward),
-                Text("381211.0",
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                Text(
+                  "381211.0",
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
               ],
             ),
 
@@ -821,13 +955,11 @@ class _BookingsTabState extends State<BookingsTab>
             ),
           ],
         ),
-
-
       ],
     );
   }
 
-// ------------------------ PRICE ROW UI ------------------------
+  // ------------------------ PRICE ROW UI ------------------------
   Widget _priceRow(String label, String value) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -840,35 +972,34 @@ class _BookingsTabState extends State<BookingsTab>
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-              child: Text(label,
-                  style:
-                  const TextStyle(fontSize: 15, fontWeight: FontWeight.w500))),
-          Text(value,
-              style:
-              const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+            ),
+          ),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+          ),
         ],
       ),
     );
   }
 
-// ------------------------ ROUND BUTTON UI ------------------------
+  // ------------------------ ROUND BUTTON UI ------------------------
   Widget _roundBtn(IconData icon, Color color, VoidCallback onPress) {
     return InkWell(
       onTap: onPress,
       child: Container(
         padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-        ),
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         child: Icon(icon, color: Colors.black),
       ),
     );
   }
 
-// ------------------------ ADD PRICE ITEM POPUP ------------------------
-  void _openAddPriceDialog(
-      TextEditingController nameCtrl,
+  // ------------------------ ADD PRICE ITEM POPUP ------------------------
+  void _openAddPriceDialog(TextEditingController nameCtrl,
       TextEditingController priceCtrl,
       TextEditingController descCtrl,
       Function(String?) onTypeChanged,
@@ -876,13 +1007,14 @@ class _BookingsTabState extends State<BookingsTab>
       bool isVisible,
       Function(bool) onVisibleChanged,
       bool addMargin,
-      Function(bool) onAddMarginChanged,
-      ) {
+      Function(bool) onAddMarginChanged,) {
     showDialog(
       context: context, // <-- use your context
       builder: (context) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           contentPadding: const EdgeInsets.all(12),
           content: StatefulBuilder(
             builder: (context, setState) {
@@ -896,8 +1028,9 @@ class _BookingsTabState extends State<BookingsTab>
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                          color: const Color(0xFF0A4C80),
-                          borderRadius: BorderRadius.circular(6)),
+                        color: const Color(0xFF0A4C80),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
                       child: const Center(
                         child: Text(
                           "ADD PRICE ITEM",
@@ -912,24 +1045,27 @@ class _BookingsTabState extends State<BookingsTab>
                     TextField(
                       controller: nameCtrl,
                       keyboardType: TextInputType.text,
-                      decoration:
-                      const InputDecoration(labelText: "Pricing Item Name"),
+                      decoration: const InputDecoration(
+                        labelText: "Pricing Item Name",
+                      ),
                     ),
 
                     // PRICE
                     TextField(
                       controller: priceCtrl,
                       keyboardType: TextInputType.number,
-                      decoration:
-                      const InputDecoration(labelText: "Sourcing Price"),
+                      decoration: const InputDecoration(
+                        labelText: "Sourcing Price",
+                      ),
                     ),
 
                     // DESCRIPTION
                     TextField(
                       controller: descCtrl,
                       keyboardType: TextInputType.text,
-                      decoration:
-                      const InputDecoration(labelText: "Item Description"),
+                      decoration: const InputDecoration(
+                        labelText: "Item Description",
+                      ),
                     ),
 
                     const SizedBox(height: 12),
@@ -940,10 +1076,17 @@ class _BookingsTabState extends State<BookingsTab>
                       items: const [
                         DropdownMenuItem(value: "VISA", child: Text("VISA")),
                         DropdownMenuItem(
-                            value: "LAND_ADD_ON", child: Text("LAND_ADD_ON")),
+                          value: "LAND_ADD_ON",
+                          child: Text("LAND_ADD_ON"),
+                        ),
                         DropdownMenuItem(
-                            value: "FLIGHT_ADD_ON", child: Text("FLIGHT_ADD_ON")),
-                        DropdownMenuItem(value: "OTHERS", child: Text("OTHERS")),
+                          value: "FLIGHT_ADD_ON",
+                          child: Text("FLIGHT_ADD_ON"),
+                        ),
+                        DropdownMenuItem(
+                          value: "OTHERS",
+                          child: Text("OTHERS"),
+                        ),
                       ],
                       onChanged: (v) => setState(() => onTypeChanged(v)),
                       decoration: const InputDecoration(labelText: "Item Type"),
@@ -952,25 +1095,29 @@ class _BookingsTabState extends State<BookingsTab>
                     const SizedBox(height: 12),
 
                     // VISIBILITY
-                    const Text("Manage Visibility",
-                        style: TextStyle(fontWeight: FontWeight.bold)),
+                    const Text(
+                      "Manage Visibility",
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                     Row(
                       children: [
                         Radio(
                           value: true,
                           groupValue: isVisible,
-                          onChanged: (v) => setState(() {
-                            onVisibleChanged(v!);
-                          }),
+                          onChanged: (v) =>
+                              setState(() {
+                                onVisibleChanged(v!);
+                              }),
                         ),
                         const Text("Visible"),
 
                         Radio(
                           value: false,
                           groupValue: isVisible,
-                          onChanged: (v) => setState(() {
-                            onVisibleChanged(v!);
-                          }),
+                          onChanged: (v) =>
+                              setState(() {
+                                onVisibleChanged(v!);
+                              }),
                         ),
                         const Text("Hidden"),
                       ],
@@ -979,25 +1126,29 @@ class _BookingsTabState extends State<BookingsTab>
                     const SizedBox(height: 12),
 
                     // ADD MARGIN RADIO
-                    const Text("Add Margin",
-                        style: TextStyle(fontWeight: FontWeight.bold)),
+                    const Text(
+                      "Add Margin",
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                     Row(
                       children: [
                         Radio(
                           value: true,
                           groupValue: addMargin,
-                          onChanged: (v) => setState(() {
-                            onAddMarginChanged(v!);
-                          }),
+                          onChanged: (v) =>
+                              setState(() {
+                                onAddMarginChanged(v!);
+                              }),
                         ),
                         const Text("Yes"),
 
                         Radio(
                           value: false,
                           groupValue: addMargin,
-                          onChanged: (v) => setState(() {
-                            onAddMarginChanged(v!);
-                          }),
+                          onChanged: (v) =>
+                              setState(() {
+                                onAddMarginChanged(v!);
+                              }),
                         ),
                         const Text("No"),
                       ],
@@ -1028,7 +1179,7 @@ class _BookingsTabState extends State<BookingsTab>
   Widget _buildFlightSection({
     required String title,
     required OutboundFLight flight,
-   }) {
+  }) {
     return Card(
       elevation: 2,
       child: Padding(
@@ -1047,7 +1198,8 @@ class _BookingsTabState extends State<BookingsTab>
             Text("Departure: ${flight.departureTime ?? 'N/A'}"),
             Text("Arrival: ${flight.arrivalTime ?? 'N/A'}"),
             Text(
-              "Duration: ${flight.duration?.duration ?? 'N/A'} ${flight.duration?.durationUnit ?? ''}",
+              "Duration: ${flight.duration?.duration ?? 'N/A'} ${flight.duration
+                  ?.durationUnit ?? ''}",
             ),
 
             const SizedBox(height: 10),
@@ -1058,20 +1210,23 @@ class _BookingsTabState extends State<BookingsTab>
               ),
 
             ...flight.segments.map(
-              (seg) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text("  → ${seg.from?.name} → ${seg.to?.name}"),
-                    Text(
-                      "    Airline: ${seg.transportProviders.isNotEmpty ? seg.transportProviders.first.displayCode : 'N/A'}",
+                  (seg) =>
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text("  → ${seg.from?.name} → ${seg.to?.name}"),
+                        Text(
+                          "    Airline: ${seg.transportProviders.isNotEmpty
+                              ? seg.transportProviders.first.displayCode
+                              : 'N/A'}",
+                        ),
+                        Text("    Dep: ${seg.departureTime}"),
+                        Text("    Arr: ${seg.arrivalTime}"),
+                      ],
                     ),
-                    Text("    Dep: ${seg.departureTime}"),
-                    Text("    Arr: ${seg.arrivalTime}"),
-                  ],
-                ),
-              ),
+                  ),
             ),
           ],
         ),
